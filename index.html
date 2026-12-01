@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kahoot Test — Naamgenerator</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #17152b; color: #fff; }
+    main { width: min(100%, 620px); padding: 28px; border: 1px solid #454064; border-radius: 20px; background: #24213d; box-shadow: 0 18px 60px #0005; }
+    h1 { margin-top: 0; }
+    p { color: #c9c5df; line-height: 1.5; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+    button { border: 0; border-radius: 10px; padding: 11px 16px; font: inherit; font-weight: 650; cursor: pointer; background: #7865e8; color: white; }
+    button.secondary { background: #49445f; }
+    button.danger { background: #a63e62; }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    #participants { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+    #participants li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #34304f; }
+    #participants button { padding: 7px 10px; font-size: .9rem; }
+    .count { font-variant-numeric: tabular-nums; color: #d7d2f3; }
+    .note { margin-top: 22px; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Kahoot Test</h1>
+    <p>Een lokale testpagina om deelnemersnamen te genereren en zelf te beheren. Deze pagina maakt geen verbinding met Kahoot.</p>
+    <div class="controls">
+      <button id="addRandom" type="button">Genereer deelnemer</button>
+      <button id="addManual" class="secondary" type="button">Voeg zelf toe</button>
+      <button id="clear" class="danger" type="button">Wis alles</button>
+    </div>
+    <p class="count" id="count" aria-live="polite">0 deelnemers</p>
+    <ul id="participants" aria-label="Deelnemers"></ul>
+    <p class="note">Alle gegevens blijven lokaal in deze browser en worden niet naar een server verstuurd.</p>
+  </main>
+  <script>
+    const participants = [];
+    const adjectives = ["Snelle", "Slimme", "Blije", "Paarse", "Dappere", "Grappige", "Coole", "Vrolijke", "Stille", "Gouden"];
+    const animals = ["Panda", "Vos", "Dolfijn", "Tijger", "Uil", "Kikker", "Koala", "Adelaar", "Kat", "Wolf"];
+    const list = document.querySelector("#participants");
+    const count = document.querySelector("#count");
+    function render() {
+      list.replaceChildren();
+      participants.forEach((name, index) => {
+        const item = document.createElement("li");
+        const label = document.createElement("span");
+        label.textContent = name;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "secondary";
+        remove.textContent = "Verwijder";
+        remove.setAttribute("aria-label", "Verwijder " + name);
+        remove.addEventListener("click", () => { participants.splice(index, 1); render(); });
+        item.append(label, remove);
+        list.append(item);
+      });
+      count.textContent = participants.length + (participants.length === 1 ? " deelnemer" : " deelnemers");
+    }
+    function addUnique(name) {
+      if (participants.some(existing => existing.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+        alert("Die naam bestaat al. Kies een andere naam."); return;
+      }
+      participants.push(name); render();
+    }
+    document.querySelector("#addRandom").addEventListener("click", () => {
+      const available = [];
+      for (const adjective of adjectives) for (const animal of animals) available.push(adjective + animal);
+      const unused = available.filter(name => !participants.includes(name));
+      if (!unused.length) { alert("Alle voorbeeldnamen zijn gebruikt. Voeg zelf een naam toe of wis de lijst."); return; }
+      addUnique(unused[Math.floor(Math.random() * unused.length)]);
+    });
+    document.querySelector("#addManual").addEventListener("click", () => {
+      const name = prompt("Welke deelnemersnaam wil je toevoegen?");
+      if (name === null) return;
+      const cleaned = name.trim();
+      if (!cleaned) { alert("Vul eerst een naam in."); return; }
+      addUnique(cleaned);
+    });
+    document.querySelector("#clear").addEventListener("click", () => { participants.length = 0; render(); });
+    render();
+  </script>
+</body>
+</html>
